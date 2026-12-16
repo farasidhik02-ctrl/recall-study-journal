@@ -1,0 +1,72 @@
+name: Sync private notes and deploy Recall
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'content/daily-notes/**'
+      - 'public/uploads/**'
+      - 'index.html'
+      - 'styles.css'
+      - 'app.js'
+      - 'config.js'
+      - '.pages.yml'
+      - 'scripts/**'
+      - 'supabase/**'
+      - '.github/workflows/deploy-and-sync.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: recall-deploy
+  cancel-in-progress: false
+
+jobs:
+  sync-private-content:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out private repository
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Sync Markdown notes and private media to Supabase
+        shell: bash
+        run: |
+          if [[ -z "$SUPABASE_URL" || -z "$SUPABASE_SERVICE_ROLE_KEY" || -z "$OWNER_USER_ID" ]]; then
+            echo "First-run setup: Supabase secrets are not configured yet; skipping content sync."
+            exit 0
+          fi
+          node scripts/sync-to-supabase.mjs
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          OWNER_USER_ID: ${{ secrets.OWNER_USER_ID }}
+
+  deploy-site:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Prepare public app shell only
+        run: |
+          mkdir -p _site
+          cp index.html styles.css app.js config.js _site/
+          touch _site/.nojekyll
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

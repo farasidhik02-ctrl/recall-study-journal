@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f3ee">
+  <meta name="description" content="A private, date-based study journal with automatic spaced revision.">
+  <title>Recall — Study journal</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Recall home">
+        <span class="brand-mark">R</span>
+        <span>recall<span class="brand-period">.</span></span>
+      </a>
+      <div class="topbar-actions">
+        <span id="connection-label" class="connection-label">Not connected</span>
+        <button id="theme-toggle" class="icon-button" type="button" aria-label="Toggle theme" title="Toggle light/dark theme">◐</button>
+        <button id="sign-out" class="button button-quiet hidden" type="button">Sign out</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="auth-view" class="auth-layout">
+        <div class="auth-copy">
+          <p class="eyebrow">YOUR PERSONAL STUDY JOURNAL</p>
+          <h1>Learn today.<br><em>Remember longer.</em></h1>
+          <p class="muted lead">One page for everything you study each day. Recall brings the whole day's notes back on a simple revision schedule.</p>
+          <div class="auth-points">
+            <span>✓ One note per date</span>
+            <span>✓ Search across every note</span>
+            <span>✓ Automatic revision reminders</span>
+          </div>
+        </div>
+        <form id="auth-form" class="panel auth-card">
+          <div>
+            <p class="eyebrow" id="auth-eyebrow">WELCOME BACK</p>
+            <h2 id="auth-title">Sign in to Recall</h2>
+            <p id="auth-description" class="muted small">Your notes and revision schedule are private to your account.</p>
+          </div>
+          <label>Email address<input id="auth-email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+          <label>Password<input id="auth-password" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters"></label>
+          <button id="auth-submit" class="button button-primary button-wide" type="submit">Sign in</button>
+          <p id="auth-message" class="form-message" role="status"></p>
+          <button id="auth-switch" class="text-button" type="button">Create an account</button>
+        </form>
+      </section>
+
+      <section id="app-view" class="hidden">
+        <div class="welcome-row">
+          <div>
+            <p class="eyebrow">YOUR KNOWLEDGE, BY DATE</p>
+            <h1 id="today-heading">Good day.</h1>
+            <p id="today-subheading" class="muted">A little progress, consistently.</p>
+          </div>
+          <a class="button button-primary" href="https://app.pagescms.org" target="_blank" rel="noopener">Open Pages CMS ↗</a>
+        </div>
+
+        <div class="stat-grid">
+          <article class="stat-card"><span class="stat-icon">▤</span><span class="stat-label">Total daily notes</span><strong id="stat-total">0</strong></article>
+          <article class="stat-card"><span class="stat-icon">◷</span><span class="stat-label">Due for revision</span><strong id="stat-due">0</strong></article>
+          <article class="stat-card"><span class="stat-icon">!</span><span class="stat-label">Overdue</span><strong id="stat-overdue">0</strong></article>
+          <article class="stat-card"><span class="stat-icon">✓</span><span class="stat-label">Revised today</span><strong id="stat-done">0</strong></article>
+        </div>
+
+        <div class="toolbar">
+          <div class="search-wrap">
+            <span aria-hidden="true">⌕</span>
+            <input id="search-input" type="search" placeholder="Search any word across all your notes…" autocomplete="off">
+            <kbd>SEARCH</kbd>
+          </div>
+          <div class="view-tabs" role="tablist" aria-label="Study views">
+            <button class="tab active" data-view="overview" role="tab" aria-selected="true">Overview</button>
+            <button class="tab" data-view="all-notes" role="tab" aria-selected="false">All notes</button>
+            <button class="tab" data-view="calendar" role="tab" aria-selected="false">Calendar</button>
+          </div>
+        </div>
+
+        <section id="overview-view" class="content-grid">
+          <div class="main-column">
+            <div class="section-heading">
+              <div><p class="eyebrow">YOUR REVISION QUEUE</p><h2>Due for revision</h2></div>
+              <span id="due-count-label" class="count-pill">0 due</span>
+            </div>
+            <div id="due-list" class="note-list"></div>
+          </div>
+          <aside class="side-column">
+            <div class="panel side-panel">
+              <p class="eyebrow">STUDY JOURNAL</p>
+              <h3>One date.<br>Everything you learned.</h3>
+              <p class="muted small">Use Pages CMS to create one daily note. Add all subjects, topics, tables and images to that same page.</p>
+              <a class="button button-outline button-wide" href="https://app.pagescms.org" target="_blank" rel="noopener">Write today's note ↗</a>
+            </div>
+            <div class="panel side-panel">
+              <p class="eyebrow">UP NEXT</p>
+              <h3>Upcoming revisions</h3>
+              <div id="upcoming-list" class="upcoming-list"></div>
+            </div>
+          </aside>
+        </section>
+
+        <section id="all-notes-view" class="hidden">
+          <div class="section-heading"><div><p class="eyebrow">YOUR ARCHIVE</p><h2>All daily notes</h2></div><span id="all-count-label" class="count-pill">0 notes</span></div>
+          <div id="all-notes-list" class="note-list"></div>
+        </section>
+
+        <section id="calendar-view" class="hidden">
+          <div class="section-heading">
+            <div><p class="eyebrow">REVISION PLANNER</p><h2>Revision calendar</h2></div>
+            <div class="calendar-controls"><button id="calendar-prev" class="icon-button" aria-label="Previous month">‹</button><strong id="calendar-month"></strong><button id="calendar-next" class="icon-button" aria-label="Next month">›</button></div>
+          </div>
+          <div class="panel calendar-panel">
+            <div class="calendar-grid calendar-weekdays"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+            <div id="calendar-days" class="calendar-grid"></div>
+            <p class="calendar-legend"><span class="legend-dot due-dot"></span> Revision due <span class="legend-dot study-dot"></span> Note created</p>
+          </div>
+        </section>
+
+        <section id="search-view" class="hidden">
+          <div class="section-heading"><div><p class="eyebrow">SEARCH RESULTS</p><h2 id="search-heading">Search your notes</h2></div></div>
+          <div id="search-results" class="note-list"></div>
+        </section>
+      </section>
+
+      <section id="note-view" class="hidden">
+        <button id="back-button" class="text-button back-button" type="button">← Back to journal</button>
+        <article class="panel note-reader">
+          <div class="note-reader-header">
+            <div><p class="eyebrow">DAILY STUDY NOTE</p><h1 id="reader-title"></h1><p id="reader-meta" class="muted small"></p></div>
+            <span id="reader-status" class="status-pill"></span>
+          </div>
+          <div id="reader-body" class="markdown-body"></div>
+          <div id="review-action" class="review-action hidden">
+            <div><strong>Revision completed?</strong><p class="muted small">After reading this day's complete note, mark this revision as completed. The next date will be scheduled automatically.</p></div>
+            <button id="mark-reviewed" class="button button-primary" type="button">Mark revision complete</button>
+          </div>
+        </article>
+      </section>
+    </main>
+    <footer class="footer"><span>RECALL · YOUR PERSONAL KNOWLEDGE REPOSITORY</span><span>Private notes · Date-based learning</span></footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked@15.0.7/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

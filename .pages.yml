@@ -1,0 +1,34 @@
+media:
+  input: public/uploads
+  output: /uploads
+
+content:
+  - name: daily-notes
+    label: Daily notes
+    type: collection
+    path: content/daily-notes
+    filename: '{year}-{month}-{day}.md'
+    large: true
+    subfolders: false
+    exclude:
+      - .gitkeep
+    view:
+      fields:
+        - date
+      default:
+        sort: date
+        order: desc
+    operations:
+      rename: false
+      delete: false
+    fields:
+      - name: date
+        label: Study date
+        type: date
+        required: true
+      - name: body
+        label: Everything studied today
+        type: rich-text
+        required: true
+        options:
+          path: public/uploads
